@@ -590,10 +590,10 @@
     </a>
   </header>
 
-  <section class="filter-search">
+<section class="filter-search">
     <div class="filter-top-row">
       <div class="category-filter">
-        <label for="categorySelect"><i class="fa-solid fa-layer-group"></i> Category:</label>
+        <label for="categorySelect">category :</label>
         <select id="categorySelect" onchange="filterAddons()">
           <option value="all">All</option>
           <option value="addon">Addon</option>
@@ -604,9 +604,10 @@
 
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchInput" placeholder="Search add-on, texture, or world..." oninput="filterAddons()">
+        <input type="text" id="searchInput" placeholder="Search" oninput="filterAddons()">
       </div>
     </div>
+  </section>
 
     <div class="filter-bottom-row">
       <div class="status-chips" id="statusChips">
