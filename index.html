@@ -30,6 +30,12 @@
             </a>
             <h1 class="site-title">MOD-EM</h1>
         </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <button id="themeToggle" type="button" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #444; background: #1a1a1a; color: #fff; cursor: pointer;">
+                Mode Gelap/Terang
+            </button>
+        </div>
     </header>
 
     <div class="platform-select">
@@ -45,10 +51,19 @@
         </a>
     </div>
 
+    <!-- Panel interaktif tambahan (opsional, terhubung ke script.js) -->
+    <section style="max-width: 900px; width: 100%; margin: 0 auto 40px; padding: 0 20px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; background: #242424; padding: 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.06);">
+            <input id="search" type="text" placeholder="Cari mod atau add-on..." oninput="searchMods()" style="flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 10px; border: 1px solid #3f3f46; background: #161616; color: #fff;">
+            <div id="profile" style="display: flex; align-items: center; gap: 8px;"></div>
+        </div>
+        <div id="mods" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin-top: 16px;"></div>
+    </section>
+
     <footer class="site-footer">
         <div class="footer-container">
             <div class="footer-left">
-                <p>&copy; 2026 <span class="brand-name">ZeaLoTT250</span>. All rights reserved.</p>
+                <p>© 2026 <span class="brand-name">ZeaLoTT250</span>. All rights reserved.</p>
             </div>
             
             <div class="footer-links">
