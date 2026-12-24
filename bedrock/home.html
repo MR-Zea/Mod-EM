@@ -131,21 +131,37 @@
       transform: translateY(-1px);
     }
 
-    /* FILTER & SEARCH BAR */
-    .filter-search {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 18px 20px;
-      margin: 22px auto 10px;
-      width: calc(100% - 40px);
-      max-width: 1280px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-    }
+/* Bagian yang ditandai kursor saja dibuat "jelek" / norak */
+.filter-search {
+  background: repeating-linear-gradient(
+    45deg,
+    #ff00ea,
+    #ff00ea 10px,
+    #00ff66 10px,
+    #00ff66 20px
+  ) !important;
+  border: 5px dashed #ffff00 !important;
+  border-radius: 0px !important;
+  transform: rotate(-1.5deg) skewX(6deg) !important;
+  box-shadow: 8px 8px 0px #0000ff !important;
+}
 
+.filter-search .status-chip,
+.filter-search select,
+.filter-search input {
+  background: #ff0000 !important;
+  color: #ffff00 !important;
+  border: 3px dotted #00ffff !important;
+  border-radius: 0px !important;
+  font-family: "Comic Sans MS", cursive, sans-serif !important;
+}
+
+.filter-search .result-meta {
+  color: #000000 !important;
+  background: #ffff00 !important;
+  padding: 2px 6px !important;
+  font-weight: 900 !important;
+}
     .filter-top-row {
       display: flex;
       align-items: center;
