@@ -1,248 +1,75 @@
-/* FIREBASE */
-
-const firebaseConfig = {
-
-apiKey:"AIzaSyAWjM6SpLP7jwzNxWauXvW6PnqQe7jHXwI",
-authDomain:"mod-em.firebaseapp.com",
-projectId:"mod-em",
-storageBucket:"mod-em.firebasestorage.app",
-messagingSenderId:"1008975533709",
-appId:"1:1008975533709:web:9a68d6ca1886fbb7bbf4c4"
-
-}
-
-firebase.initializeApp(firebaseConfig)
-
-const db = firebase.firestore()
-const storage = firebase.storage()
-
-/* LOGIN SYSTEM */
-
-firebase.auth().onAuthStateChanged(user=>{
-
-let profile=document.getElementById("profile")
-
-if(!profile) return
-
-if(user){
-
-profile.innerHTML=
-
-`
-
-<img src="assets/avatar.png" class="avatar">
-
-<p>${user.email}</p>
-
-<a href="upload.html">
-<button>Upload</button>
-</a>
-
-<button onclick="logout()">Logout</button>
-
-`
-
-}else{
-
-profile.innerHTML=
-
-`
-
-<input id="email" placeholder="email">
-
-<input id="password" type="password">
-
-<button onclick="login()">Login</button>
-
-<button onclick="register()">Register</button>
-
-`
-
-}
-
-})
-
-function login(){
-
-let email=document.getElementById("email").value
-let pass=document.getElementById("password").value
-
-firebase.auth().signInWithEmailAndPassword(email,pass)
-
-}
-
-function register(){
-
-let email=document.getElementById("email").value
-let pass=document.getElementById("password").value
-
-firebase.auth().createUserWithEmailAndPassword(email,pass)
-
-}
-
-function logout(){
-
-firebase.auth().signOut()
-
-}
-
-/* UPLOAD MOD */
-
-async function uploadMod(){
-
-const user=firebase.auth().currentUser
-
-if(!user){
-alert("Login dulu")
-return
-}
-
-let name=document.getElementById("modName").value
-let platform=document.getElementById("platform").value
-let category=document.getElementById("category").value
-
-let logo=document.getElementById("logo").files[0]
-let file=document.getElementById("file").files[0]
-
-let logoRef=storage.ref("logos/"+Date.now()+logo.name)
-
-await logoRef.put(logo)
-
-let logoURL=await logoRef.getDownloadURL()
-
-let fileRef=storage.ref("mods/"+Date.now()+file.name)
-
-await fileRef.put(file)
-
-let fileURL=await fileRef.getDownloadURL()
-
-await db.collection("mods").add({
-
-name:name,
-platform:platform,
-category:category,
-logo:logoURL,
-file:fileURL,
-downloads:0,
-rating:0,
-ratingCount:0,
-uploader:user.email,
-date:Date.now()
-
-})
-
-alert("Mod berhasil diupload!")
-
-}
-
-/* LOAD MODS */
-
-async function loadMods(platform){
-
-let snapshot=await db.collection("mods")
-.where("platform","==",platform)
-.get()
-
-let container=document.getElementById("mods")
-
-if(!container) return
-
-container.innerHTML=""
-
-snapshot.forEach(doc=>{
-
-let mod=doc.data()
-
-container.innerHTML+=`
-
-<div class="mod-card">
-
-<img src="${mod.logo}">
-
-<h3>${mod.name}</h3>
-
-<p>${mod.category}</p>
-
-<a href="${mod.file}" target="_blank">
-<button onclick="downloadMod('${doc.id}')">Download</button>
-</a>
-
-<p>⬇ ${mod.downloads}</p>
-
-</div>
-
-`
-
-})
-
-}
-
-/* DOWNLOAD COUNTER */
-
-async function downloadMod(id){
-
-await db.collection("mods").doc(id).update({
-
-downloads:firebase.firestore.FieldValue.increment(1)
-
-})
-
-}
-
-/* SEARCH */
-
-async function searchMods(){
-
-let text=document.getElementById("search").value.toLowerCase()
-
-let snapshot=await db.collection("mods").get()
-
-let container=document.getElementById("mods")
-
-container.innerHTML=""
-
-snapshot.forEach(doc=>{
-
-let mod=doc.data()
-
-if(mod.name.toLowerCase().includes(text)){
-
-container.innerHTML+=`
-
-<div class="mod-card">
-
-<img src="${mod.logo}">
-
-<h3>${mod.name}</h3>
-
-</div>
-
-`
-
-}
-
-})
-
-}
-
-/* DARK MODE */
-
-let toggle=document.getElementById("themeToggle")
-
-if(toggle){
-
-toggle.onclick=()=>{
-
-if(document.body.classList.contains("dark")){
-
-document.body.classList.remove("dark")
-
-}else{
-
-document.body.classList.add("dark")
-
-}
-
-}
-
-}
+/* ==========================================================================
+   INTERACTIVE HOME UPGRADES (CURSOR GLOW, 3D CARD TILT & TOAST)
+   ========================================================================== */
+(function initInteractiveHome() {
+  if (document.body.dataset.interactiveInit === "true") return;
+  document.body.dataset.interactiveInit = "true";
+
+  // 1. Cursor ambient glow
+  const glow = document.createElement("div");
+  glow.className = "cursor-glow";
+  document.body.appendChild(glow);
+
+  window.addEventListener("pointermove", (e) => {
+    glow.style.left = `${e.clientX}px`;
+    glow.style.top = `${e.clientY}px`;
+  });
+
+  // 2. Toast helper
+  const toast = document.createElement("div");
+  toast.className = "mod-toast";
+  document.body.appendChild(toast);
+
+  let toastTimer;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2400);
+  }
+
+  // 3. 3D tilt & interactive feedback pada kartu platform
+  const cards = document.querySelectorAll(".platform-card");
+  cards.forEach((card, index) => {
+    const label = card.querySelector("span")?.textContent?.trim() || "Platform";
+    const isComingSoon = card.getAttribute("href") === "#";
+
+    const badge = document.createElement("span");
+    badge.className = "platform-badge";
+    badge.textContent = isComingSoon ? "Segera Hadir" : "Masuk Katalog →";
+    card.appendChild(badge);
+
+    card.addEventListener("pointermove", (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      const rotateY = x * 14;
+      const rotateX = -y * 14;
+      card.style.transform = `translateY(-8px) perspective(700px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+    });
+
+    card.addEventListener("pointerleave", () => {
+      card.style.transform = "";
+    });
+
+    card.addEventListener("click", (e) => {
+      if (isComingSoon) {
+        e.preventDefault();
+        showToast(`${label} masih dalam tahap pengembangan (coming soon).`);
+      } else {
+        showToast(`Membuka katalog ${label}...`);
+      }
+    });
+
+    // Animasi muncul bertahap
+    card.style.opacity = "0";
+    card.style.transform = "translateY(14px)";
+    setTimeout(() => {
+      card.style.transition = "all 0.45s cubic-bezier(0.25, 1, 0.5, 1)";
+      card.style.opacity = "1";
+      card.style.transform = "";
+    }, 120 + index * 120);
+  });
+})();
