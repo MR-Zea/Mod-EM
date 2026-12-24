@@ -5,9 +5,7 @@
     <meta charset="UTF-8">
     <title>Mod-Em - Minecraft Mods & Add-Ons</title>
 
-    <link rel="stylesheet" href="./style.css">
-    <link rel="icon" type="image/png" href="./logo.png">
-    
+    <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <meta name="description" content="Download Add-on/Mod Free"/>
@@ -20,149 +18,604 @@
     <meta property="og:type" content="website"/>
     <meta property="og:site_name" content="mod-em.vercel.app"/>
 
-    <!-- Pengaman layout agar tidak berantakan jika style.css gagal dimuat -->
     <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-        font-family: Arial, sans-serif;
-      }
-      body {
-        background: #1a1a1a;
-        color: #e2e8f0;
-        line-height: 1.6;
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-      }
-      .main-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: #2a2a2a;
-        padding: 16px 24px;
-        border-bottom: 3px solid #ff6a00;
-      }
-      .header-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .site-title {
-        color: #ff6a00;
-        font-size: 24px;
-        font-weight: bold;
-      }
-      .logo {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        object-fit: cover;
-        display: block;
-      }
-      .platform-select {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 32px;
-        margin: auto;
-        padding: 60px 20px;
-        flex-grow: 1;
-        width: 100%;
-        max-width: 900px;
-      }
-      .platform-card {
-        background: rgba(42, 42, 42, 0.85);
-        padding: 36px 28px;
-        border-radius: 24px;
-        text-decoration: none;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        color: #ffffff;
-        width: 100%;
-        max-width: 280px;
-      }
-      .platform-card span {
-        font-size: 20px;
-        font-weight: bold;
-        margin-bottom: 14px;
-      }
-      .platform-card p {
-        font-size: 13px;
-        color: #aaaaaa;
-        margin-top: 10px;
-      }
-      .img {
-        border-radius: 20px;
-        width: 96px;
-        height: 96px;
-        object-fit: contain;
-        display: block;
-      }
-      .site-footer {
-        background-color: #1a1a1a;
-        color: #94a3b8;
-        padding: 28px 20px;
-        border-top: 1px solid #334155;
-        margin-top: auto;
-      }
-      .footer-container {
-        max-width: 900px;
-        margin: 0 auto;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 20px;
-      }
-      .footer-links, .footer-socials {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-      }
-      .footer-link {
-        color: #94a3b8;
-        text-decoration: none;
-      }
-      @media (max-width: 640px) {
+        :root {
+            --bg-main: #141416;
+            --bg-elevated: #1e1e22;
+            --bg-card: rgba(34, 34, 39, 0.88);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent: #ff6a00;
+            --accent-soft: rgba(255, 106, 0, 0.16);
+            --shadow-card: 0 14px 34px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-mode {
+            --bg-main: #f4f5f7;
+            --bg-elevated: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.92);
+            --border-subtle: rgba(15, 23, 42, 0.1);
+            --text-main: #111827;
+            --text-muted: #4b5563;
+            --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", Roboto, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            transition: background 0.25s ease, color 0.25s ease;
+            position: relative;
+        }
+
+        /* Ambient Glow (aktif halus di layar lebar) */
+        .cursor-glow {
+            position: fixed;
+            width: 360px;
+            height: 360px;
+            border-radius: 50%;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255, 106, 0, 0.15) 0%, rgba(255, 106, 0, 0) 70%);
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            display: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .cursor-glow {
+                display: block;
+            }
+        }
+
+        /* HEADER */
+        .main-header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-elevated);
+            padding: 14px 20px;
+            border-bottom: 2px solid var(--accent);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .brand-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            min-width: 0;
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 12px;
+            object-fit: cover;
+            display: block;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: transform 0.25s ease;
+        }
+
+        .brand-link:hover .logo {
+            transform: scale(1.06) rotate(-2deg);
+        }
+
+        .site-title {
+            color: var(--accent);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            white-space: nowrap;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-pill:hover,
+        .btn-pill:active {
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        /* HERO SECTION */
+        .hero-intro {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 720px;
+            margin: 36px auto 8px;
+            padding: 0 20px;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: #ff8c3b;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 106, 0, 0.3);
+        }
+
+        .hero-intro h2 {
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 10px;
+        }
+
+        .hero-intro p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* PLATFORM CARDS */
         .platform-select {
-          flex-direction: column;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            margin: 24px auto 28px;
+            padding: 0 20px;
+            width: 100%;
+            max-width: 760px;
         }
+
+        .platform-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            padding: 32px 24px;
+            border-radius: 24px;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            box-shadow: var(--shadow-card);
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+            min-height: 245px;
+        }
+
+        .platform-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(255, 106, 0, 0.65);
+            box-shadow: 0 18px 36px rgba(255, 106, 0, 0.16);
+        }
+
+        .platform-card:active {
+            transform: scale(0.98);
+        }
+
+        .img {
+            width: 96px;
+            height: 96px;
+            max-width: 100%;
+            border-radius: 20px;
+            object-fit: contain;
+            display: block;
+            margin: 12px 0;
+            filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+            transition: transform 0.3s ease;
+        }
+
+        .platform-card:hover .img {
+            transform: scale(1.08) rotate(3deg);
+        }
+
+        .platform-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .platform-card:hover .platform-title {
+            color: var(--accent);
+        }
+
+        .platform-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .platform-badge {
+            margin-top: 14px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--accent-soft);
+            color: #ff8c3b;
+            border: 1px solid rgba(255, 106, 0, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .platform-card:hover .platform-badge {
+            background: var(--accent);
+            color: #111111;
+        }
+
+        /* QUICK FILTER / INTERACTIVE BAR */
+        .quick-panel {
+            position: relative;
+            z-index: 1;
+            max-width: 760px;
+            width: 100%;
+            margin: 0 auto 40px;
+            padding: 0 20px;
+        }
+
+        .quick-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .quick-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1 1 220px;
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 11px 14px 11px 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-main);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+        }
+
+        .filter-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-main);
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chip-btn.active,
+        .chip-btn:hover {
+            background: var(--accent);
+            color: #111111;
+            border-color: var(--accent);
+        }
+
+        #mods {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        /* TOAST */
+        .mod-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            background: var(--bg-elevated);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent);
+            padding: 12px 18px;
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+            max-width: calc(100% - 32px);
+            text-align: center;
+        }
+
+        .mod-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        /* FOOTER */
+        .site-footer {
+            position: relative;
+            z-index: 1;
+            background-color: var(--bg-elevated);
+            color: var(--text-muted);
+            padding: 24px 20px;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: auto;
+        }
+
         .footer-container {
-          flex-direction: column;
-          text-align: center;
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
         }
-      }
+
+        .footer-left p {
+            font-size: 13px;
+        }
+
+        .brand-name {
+            color: var(--text-main);
+            font-weight: 700;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+        }
+
+        .footer-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--accent);
+        }
+
+        .footer-separator {
+            color: #64748b;
+            user-select: none;
+        }
+
+        .footer-socials {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .footer-link:hover i.fa-discord {
+            color: #5865F2;
+            transform: translateY(-2px);
+        }
+
+        .footer-link:hover i.fa-youtube {
+            color: #FF0000;
+            transform: translateY(-2px);
+        }
+
+        /* MOBILE OPTIMIZATION */
+        @media (max-width: 640px) {
+            .main-header {
+                padding: 12px 16px;
+            }
+
+            .site-title {
+                font-size: 18px;
+            }
+
+            .logo {
+                width: 38px;
+                height: 38px;
+                min-width: 38px;
+                border-radius: 10px;
+            }
+
+            .btn-pill {
+                padding: 8px 11px;
+                font-size: 12px;
+            }
+
+            .btn-label {
+                display: none;
+            }
+
+            .hero-intro {
+                margin-top: 24px;
+            }
+
+            .platform-select {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                margin: 18px auto 22px;
+                padding: 0 16px;
+            }
+
+            .platform-card {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+                min-height: auto;
+                padding: 20px;
+                border-radius: 20px;
+                gap: 14px;
+            }
+
+            .platform-card-text {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .img {
+                width: 72px;
+                height: 72px;
+                min-width: 72px;
+                margin: 0;
+                border-radius: 16px;
+            }
+
+            .platform-badge {
+                margin-top: 10px;
+                display: inline-block;
+            }
+
+            .quick-panel {
+                padding: 0 16px;
+                margin-bottom: 28px;
+            }
+
+            .footer-container {
+                flex-direction: column;
+                text-align: center;
+                gap: 14px;
+            }
+
+            .footer-left { order: 3; }
+            .footer-links { order: 1; justify-content: center; }
+            .footer-socials { order: 2; justify-content: center; }
+        }
     </style>
 </head>
 
 <body>
+    <div class="cursor-glow" id="cursorGlow"></div>
 
     <header class="main-header">
-        <div class="header-brand">
-            <a href="https://mod-em.vercel.app/">
-                <img src="./logo.png" class="logo" alt="Logo MOD-EM">
-            </a>
+        <a href="https://mod-em.vercel.app/" class="brand-link">
+            <img src="logo.png" class="logo" alt="Logo MOD-EM">
             <h1 class="site-title">MOD-EM</h1>
+        </a>
+
+        <div class="header-actions">
+            <button id="themeToggle" type="button" class="btn-pill" aria-label="Ganti Tema">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+                <span class="btn-label">Tema</span>
+            </button>
+            <a href="https://discord.com/invite/rCtkSA3Jet" target="_blank" class="btn-pill" aria-label="Komunitas Discord">
+                <i class="fa-brands fa-discord"></i>
+                <span class="btn-label">Discord</span>
+            </a>
         </div>
     </header>
 
-    <div class="platform-select">
-        <a href="#" class="platform-card">
-            <span>Java Edition</span>
+    <section class="hero-intro">
+        <div class="hero-tag">
+            <i class="fa-solid fa-cubes"></i> Minecraft Mods & Add-Ons
+        </div>
+        <h2>Pilih Edisi Minecraft Kamu</h2>
+        <p>Jelajahi add-on, mod, dan resource pack gratis dengan tampilan cepat di HP maupun desktop.</p>
+    </section>
+
+    <main class="platform-select">
+        <a href="#" class="platform-card" data-platform="java">
+            <div class="platform-card-text">
+                <div class="platform-title">Java Edition</div>
+                <div class="platform-sub">Mods & Shaders</div>
+                <span class="platform-badge">Coming Soon</span>
+            </div>
             <img class="img" src="https://media.forgecdn.net/avatars/1070/13/638605220544214742.webp" alt="Java Block">
-            <p>(coming soon)</p>
         </a>
 
-        <a href="bedrock/home.html" class="platform-card">
-            <span>Bedrock Edition</span>
+        <a href="bedrock/home.html" class="platform-card" data-platform="bedrock">
+            <div class="platform-card-text">
+                <div class="platform-title">Bedrock Edition</div>
+                <div class="platform-sub">Add-Ons & Behavior Packs</div>
+                <span class="platform-badge">Buka Katalog →</span>
+            </div>
             <img class="img" src="https://media.forgecdn.net/avatars/652/316/638053973637065420.png" alt="Bedrock Block">
         </a>
-    </div>
+    </main>
+
+    <section class="quick-panel">
+        <div class="quick-box">
+            <div class="quick-controls">
+                <div class="search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="search" type="text" class="search-input" placeholder="Cari mod atau add-on cepat..." oninput="searchMods()">
+                </div>
+                <div class="filter-chips">
+                    <button type="button" class="chip-btn active" data-filter="all">Semua</button>
+                    <button type="button" class="chip-btn" data-filter="bedrock">Bedrock</button>
+                    <button type="button" class="chip-btn" data-filter="java">Java</button>
+                </div>
+            </div>
+            <div id="mods"></div>
+        </div>
+    </section>
 
     <footer class="site-footer">
         <div class="footer-container">
@@ -177,16 +630,99 @@
             </div>
             
             <div class="footer-socials">
-                <a href="https://discord.com/invite/rCtkSA3Jet" class="footer-link" target="_blank" style="font-size: 20px;">
+                <a href="https://discord.com/invite/rCtkSA3Jet" class="footer-link" target="_blank" style="font-size: 20px;" aria-label="Discord">
                     <i class="fa-brands fa-discord"></i>
                 </a>
-                <a href="https://www.youtube.com/@Zea_LoTT" class="footer-link" target="_blank" style="font-size: 20px; transition: color 0.2s;">
+                <a href="https://www.youtube.com/@Zea_LoTT" class="footer-link" target="_blank" style="font-size: 20px;" aria-label="YouTube">
                     <i class="fa-brands fa-youtube"></i>
                 </a>
             </div>
         </div>
     </footer>
 
-    <script src="./script.js"></script>
+    <div class="mod-toast" id="modToast"></div>
+
+    <script>
+        (function () {
+            const toast = document.getElementById("modToast");
+            let toastTimeout;
+
+            function showToast(msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add("show");
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => toast.classList.remove("show"), 2300);
+            }
+
+            // Tema Gelap / Terang
+            const themeBtn = document.getElementById("themeToggle");
+            const savedTheme = localStorage.getItem("modem_theme");
+            if (savedTheme === "light") {
+                document.body.classList.add("light-mode");
+            }
+            if (themeBtn) {
+                themeBtn.addEventListener("click", () => {
+                    document.body.classList.toggle("light-mode");
+                    const isLight = document.body.classList.contains("light-mode");
+                    localStorage.setItem("modem_theme", isLight ? "light" : "dark");
+                    showToast(isLight ? "Mode Terang aktif" : "Mode Gelap aktif");
+                });
+            }
+
+            // Efek glow kursor di desktop
+            const glow = document.getElementById("cursorGlow");
+            if (glow && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                window.addEventListener("pointermove", (e) => {
+                    glow.style.left = `${e.clientX}px`;
+                    glow.style.top = `${e.clientY}px`;
+                });
+            }
+
+            // Interaksi kartu platform (3D tilt di desktop + feedback klik di HP/PC)
+            document.querySelectorAll(".platform-card").forEach((card) => {
+                const isComingSoon = card.getAttribute("href") === "#";
+                const title = card.querySelector(".platform-title")?.textContent || "Platform";
+
+                if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                    card.addEventListener("pointermove", (e) => {
+                        const rect = card.getBoundingClientRect();
+                        const x = (e.clientX - rect.left) / rect.width - 0.5;
+                        const y = (e.clientY - rect.top) / rect.height - 0.5;
+                        card.style.transform = `translateY(-6px) perspective(700px) rotateX(${(-y * 10).toFixed(2)}deg) rotateY(${(x * 10).toFixed(2)}deg)`;
+                    });
+                    card.addEventListener("pointerleave", () => {
+                        card.style.transform = "";
+                    });
+                }
+
+                card.addEventListener("click", (e) => {
+                    if (isComingSoon) {
+                        e.preventDefault();
+                        showToast(`${title} masih Coming Soon!`);
+                    } else {
+                        showToast(`Membuka ${title}...`);
+                    }
+                });
+            });
+
+            // Filter chip interaktif
+            document.querySelectorAll(".chip-btn").forEach((chip) => {
+                chip.addEventListener("click", () => {
+                    document.querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("active"));
+                    chip.classList.add("active");
+                    const filter = chip.dataset.filter;
+                    if (filter === "bedrock") {
+                        showToast("Filter Bedrock Edition dipilih");
+                    } else if (filter === "java") {
+                        showToast("Java Edition segera hadir");
+                    } else {
+                        showToast("Menampilkan semua platform");
+                    }
+                });
+            });
+        })();
+    </script>
+    <script src="script.js"></script>
 </body>
 </html>
